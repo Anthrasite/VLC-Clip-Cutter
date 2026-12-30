@@ -275,13 +275,13 @@ local function set_point(widget, name)
 
     local t = current_time_us()
     if not t then
-        set_status("No media playing")
+        set_status("No media playing.")
         osd("No media playing")
         return
     end
 
     widget:set_text(fmt_us(t))
-    set_status(name .. " point set")
+    set_status(name .. " point set.")
 
     update_info()
 end
@@ -297,7 +297,7 @@ local function nudge(widget, delta_us)
 
     local t = parse_ts(widget:get_text())
     if not t then
-        set_status("Invalid time format (use HH:MM:SS.mmm)")
+        set_status("Invalid time format (use HH:MM:SS.mmm).")
         return
     end
 
@@ -325,13 +325,13 @@ local function jump_to(widget)
 
     local t = parse_ts(widget:get_text())
     if not t then
-        set_status("Invalid time format (use HH:MM:SS.mmm)")
+        set_status("Invalid time format (use HH:MM:SS.mmm).")
         return
     end
 
     local input = vlc.object.input()
     if not input then
-        set_status("No media playing")
+        set_status("No media playing.")
         osd("No media playing")
         return
     end
@@ -354,7 +354,7 @@ function on_save()
 
     local path, err = source_path()
     if not path then
-        set_status(err)
+        set_status(err .. ".")
         osd(err)
         return
     end
@@ -363,18 +363,18 @@ function on_save()
     local e = parse_ts(end_input:get_text())
 
     if not s or not e then
-        set_status("Set both start and end points first")
+        set_status("Set both start and end points first.")
         return
     end
 
     if e <= s then
-        set_status("End point must be after start point")
+        set_status("End point must be after start point.")
         return
     end
 
     local len = duration_us()
     if len and len > 0 and (s >= len or e > len + 1000) then
-        set_status("End point is past the end of the video")
+        set_status("End point is past the end of the video.")
         return
     end
 
@@ -440,7 +440,7 @@ function create_panel()
 
     timeline_label = dlg:add_label("", 1, 4, 6, 1)
 
-    status_label = dlg:add_label("Set start/end at the current playback position, then Save.", 1, 5, 6, 1)
+    status_label = dlg:add_label("Set a start and end point to begin.", 1, 5, 6, 1)
 
     update_info()
 
