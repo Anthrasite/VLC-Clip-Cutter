@@ -423,19 +423,19 @@ function create_panel()
     end
     dlg = vlc.dialog("Clip Cutter")
 
-    dlg:add_button("Set Start", on_set_start, 1, 1, 1, 1)
+    dlg:add_button("Set &Start", on_set_start, 1, 1, 1, 1)
     start_input = dlg:add_text_input("00:00:00.000", 2, 1, 2, 1)
     dlg:add_button("-1s", on_start_minus, 4, 1, 1, 1)
     dlg:add_button("+1s", on_start_plus, 5, 1, 1, 1)
     dlg:add_button("Go", on_goto_start, 6, 1, 1, 1)
 
-    dlg:add_button("Set End", on_set_end, 1, 2, 1, 1)
+    dlg:add_button("Set &End", on_set_end, 1, 2, 1, 1)
     end_input = dlg:add_text_input("00:00:00.000", 2, 2, 2, 1)
     dlg:add_button("-1s", on_end_minus, 4, 2, 1, 1)
     dlg:add_button("+1s", on_end_plus, 5, 2, 1, 1)
     dlg:add_button("Go", on_goto_end, 6, 2, 1, 1)
 
-    dlg:add_button("Save Clip", on_save, 1, 3, 1, 1)
+    dlg:add_button("Save &Clip", on_save, 1, 3, 1, 1)
     info_label = dlg:add_label("Clip length: --", 2, 3, 2, 1)
 
     timeline_label = dlg:add_label("", 1, 4, 6, 1)
