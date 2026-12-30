@@ -1,76 +1,102 @@
 <div align="center">
     <a href="#" title="Logo"><img src="image/README/logo.png" alt="Logo" height="95"></a>
     <h2>VLC-Clip-Cutter</h2>
-    </div>
+</div>
 
-Enhance your VLC Player experience with our video cut extension, empowering you to seamlessly trim videos directly within VLC. Set precise start and end points, effortlessly edit, and save your clips—all without compromising quality. Experience uninterrupted video editing, leaving behind the need for recording features
+Trim video clips directly within VLC Player. Set start and end points from a floating control panel and save the clip with FFmpeg. Streams are copied rather than re-encoded, so there is no loss of quality.
 
-### Installation⚡
+### Features ✨
 
-1. Download the VLC extension file:
-   First, you need to download the VLC extension file (.lua).
-2. Locate VLC's extensions directory:
-   The location of VLC's extensions directory varies depending on your operating system:
-
-   > Windows: %APPDATA%\vlc\lua\extensions
-   >
-
-   > macOS: ~/Library/Application Support/org.videolan.vlc/lua/extensions/
-   >
-
-   > Linux: ~/.local/share/vlc/lua/extensions/
-   >
-
-   Place the extension file in the directory:
-   Once you've located the appropriate directory, copy the extension file into it.
-3. Restart VLC:
-   After placing the extension file in the directory, restart VLC to ensure that it loads the new extension.
-4. Enable the extension in VLC:
-   Once VLC is restarted, you need to enable the extension.
+- Set start and end points from the current playback position, or enter them manually.
+- Nudge either point by one second, and jump directly to the start or end points with **Go**.
+- See the selection on a coloured timeline, along with the clip length.
+- Export in the background, next to the source video.
+- Update timestamped file names to match the start of the clip.
 
 ### Requirements ⚓
 
-The Clip-Cutter extension trims video files using "FFmpeg"
-
-Install the FFmpeg and set the path to excess it using extension
+- VLC 3.x
+- FFmpeg
 
 #### FFmpeg Installation
 
-- Windows (Chocolatey)
+- Windows (WinGet or Chocolatey)
+
+  ```
+  winget install ffmpeg
+  ```
 
   ```
   choco install ffmpeg
   ```
 
-  You can download pre-built versions of FFmpeg for Windows from the official website
 - macOS (Homebrew)
 
   ```
   brew install ffmpeg
   ```
+
 - Linux
 
   ```
   sudo apt-get install ffmpeg
   ```
 
+The extension checks common install locations, then falls back to your system `PATH`.
+
+### Installation ⚡
+
+1. Download `clip_cutter.lua`.
+2. Copy it into VLC's extensions directory, creating the directory if needed:
+
+   | System | Directory |
+   |---|---|
+   | Windows | `%APPDATA%\vlc\lua\extensions\` |
+   | macOS | `~/Library/Application Support/org.videolan.vlc/lua/extensions/` |
+   | Linux | `~/.local/share/vlc/lua/extensions/` |
+
+3. Restart VLC.
+
 ### Usage 🍴
 
-![img](image/README/img.png)
+![Clip Cutter panel](image/README/img.png)
 
-- To activate the extension ,click on `View` tab -> `Clip Cutter` . This is activate the extension
-- To set start point ,click on `View` tab -> `Clip Cutter` -> `Start Point`
-- To set endpoint ,click on `View` tab -> `Clip Cutter` -> `End Point`
-- To save the video clip ,click on `View` tab -> `Clip Cutter` -> `Save`
-- To deactivate the extension ,click on `View` tab -> `Clip Cutter ` -> `Deactivate`
+1. Open a video file stored on your computer.
+2. Activate the extension from **View > Clip Cutter**.
+3. Play or seek to the start of your clip and click **Set Start**.
+4. Move to the end of your clip and click **Set End**.
+5. Click **Save Clip**.
 
-### Troubleshoot🌠
+The timeline shows the location of the start and end points. The start point is marked in green, the end point is marked in red, and the space between them is shown in orange.
 
-- Ensure both the start and end points are selected before proceeding.
-- Verify that the selected endpoint occurs after the start point and is a valid value.
-- Confirm the presence of FFmpeg installation on your system.
-- Ensure the FFmpeg path is correctly set by executing 'ffmpeg' in your terminal/command prompt.
+#### Output files
+
+Clips are saved in the same folder as the source video:
+
+```
+<name>_clip_<date and time of saving>.<extension>
+```
+
+If the source name starts with a timestamp in the format `YYYY-MM-DD HH-MM-SS`, that timestamp is advanced by the clip's start point (whole seconds).
+
+For example, a clip starting at `01:00:10` in `2026-11-24 22-46-54.mp4` is saved as:
+
+```
+2026-11-24 23-47-04_clip_<date and time of saving>.mp4
+```
+
+### Limitations 🚧
+
+- Cuts are made on keyframes, so a clip may begin slightly before the chosen start point.
+- The extension is unable to determine whether FFmpeg ran successfully.
+- On Windows, file names containing non-English characters may fail to export.
+
+### Troubleshooting 🌠
+
+- Check that the end point is after the start point and within the video.
+- Run `ffmpeg -version` in a terminal to verify that FFmpeg is installed.
+- For errors, open **Tools > Messages**, set verbosity to 2 and look for `clip_cutter`.
 
 ### Warning ⚠️
 
-Kindly exercise caution when using this extension. As the developer, I cannot provide a guarantee of its functionality, and it may or may not perform as expected. I cannot be held responsible for any potential damages incurred. This extension is an experimental project, and its use is at your own risk
+Kindly exercise caution when using this extension. As the developer, I cannot provide a guarantee of its functionality, and it may or may not perform as expected. I cannot be held responsible for any potential damages incurred. This extension is an experimental project, and its use is at your own risk.
