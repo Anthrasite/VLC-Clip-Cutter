@@ -7,6 +7,7 @@ local start_input
 local end_input
 local info_label
 local status_label
+local timeline_label
 
 -------------------------------------------------------------------------------
 -- Hooks ----------------------------------------------------------------------
@@ -113,18 +114,18 @@ local function parse_ts(str)
     -- Try to parse "HH:MM:SS[.mmm]"
     local h, m, s = str:match("^(%d+):(%d+):(%d+%.?%d*)$")
     if h then
-        return math.floor(to_us(tonumber(h) * 3600 + tonumber(m) * 60 + tonumber(s)))
+        return to_us(tonumber(h) * 3600 + tonumber(m) * 60 + tonumber(s))
     end
 
     -- Try to parse "MM:SS[.mmm]"
     local m2, s2 = str:match("^(%d+):(%d+%.?%d*)$")
     if m2 then
-        return math.floor(to_us(tonumber(m2) * 60 + tonumber(s2)))
+        return to_us(tonumber(m2) * 60 + tonumber(s2))
     end
 
     -- Try to parse "SS[.mmm]"
     if str:match("^%d+%.?%d*$") then
-        return math.floor(to_us(tonumber(str)))
+        return to_us(tonumber(str))
     end
 
     return nil
@@ -206,6 +207,46 @@ end
 -- Actions --------------------------------------------------------------------
 -------------------------------------------------------------------------------
 
+-- Update the coloured timeline showing the start and end points.
+local function update_timeline(start_point, end_point)
+    local len = duration_us()
+    if not len or len <= 0 then
+        return ""
+    end
+
+    local width = 500
+    local marker_width = 3
+
+    local function position(t)
+        local fraction = math.max(0, math.min(t / len, 1))
+        return math.floor(fraction * (width - marker_width) + 0.5)
+    end
+
+    local markers = {}
+    if start_point then table.insert(markers, { x = position(start_point), color = "green" }) end
+    if end_point then table.insert(markers, { x = position(end_point), color = "red" }) end
+    table.sort(markers, function(a, b) return a.x < b.x end)
+
+    local cells = {}
+    local used = 0
+    local function add_cell(w, color)
+        if w > 0 then
+            table.insert(cells, string.format('<td width="%d" bgcolor="%s"></td>', w, color))
+            used = used + w
+        end
+    end
+
+    local has_clip = start_point and end_point and end_point > start_point
+    for _, m in ipairs(markers) do
+        local fill = (has_clip and m.color == "red") and "orange" or "gray"
+        add_cell(m.x - used, fill)
+        add_cell(marker_width, m.color)
+    end
+    add_cell(width - used, "gray")
+
+    return '<table cellspacing="0" cellpadding="0"><tr>' .. table.concat(cells) .. '</tr></table>'
+end
+
 -- Updates the info label with the current clip length.
 local function update_info()
     if not info_label then
@@ -214,6 +255,11 @@ local function update_info()
 
     local s = parse_ts(start_input:get_text())
     local e = parse_ts(end_input:get_text())
+
+    if timeline_label then
+        timeline_label:set_text(update_timeline(s, e))
+    end
+
     if s and e and e > s then
         info_label:set_text("Clip length: " .. fmt_us(e - s))
     else
@@ -392,7 +438,11 @@ function create_panel()
     dlg:add_button("Save Clip", on_save, 1, 3, 1, 1)
     info_label = dlg:add_label("Clip length: --", 2, 3, 2, 1)
 
-    status_label = dlg:add_label("Set start/end at the current playback position, then Save.", 1, 4, 6, 1)
+    timeline_label = dlg:add_label("", 1, 4, 6, 1)
+
+    status_label = dlg:add_label("Set start/end at the current playback position, then Save.", 1, 5, 6, 1)
+
+    update_info()
 
     dlg:show()
 end
@@ -405,6 +455,7 @@ function destroy_panel()
         end_input = nil
         info_label = nil
         status_label = nil
+        timeline_label = nil
         pcall(function() d:delete() end)
     end
 end
