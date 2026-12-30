@@ -18,7 +18,7 @@ local timeline_label
 function descriptor()
     return {
         title = "Clip Cutter",
-        version = "2.0",
+        version = "2.1",
         author = "dreamcatcher45",
         shortdesc = "Clip Cutter",
         description = "Cut video clips with a floating control panel. Requires ffmpeg.",
