@@ -346,6 +346,26 @@ end
 local function on_goto_start() jump_to(start_input) end
 local function on_goto_end() jump_to(end_input) end
 
+-- Advances a timestamp by offset_us if the name of the video starts with "YYYY-MM-DD HH-MM-SS".
+local function shift_timestamp(name, offset_us)
+    local year, month, day, hour, min, sec, rest = name:match("^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)%-(%d%d)(.*)$")
+
+    if not year then
+        return name
+    end
+
+    local time = os.time({
+        year = tonumber(year), month = tonumber(month), day = tonumber(day),
+        hour = tonumber(hour), min = tonumber(min), sec = tonumber(sec)
+    })
+    if not time then
+        return name
+    end
+
+    local seconds = math.floor(offset_us / 1000000)
+    return os.date("%Y-%m-%d %H-%M-%S", time + seconds) .. rest
+end
+
 -- Runs FFmpeg in the background to export a clip.
 function on_save()
     if not start_input or not end_input then
@@ -383,7 +403,7 @@ function on_save()
         dir, name = path:match("^(.*[/\\])([^/\\]+)$")
         ext = "mkv"
     end
-    local out = dir .. name .. "_clip_" .. os.date("%Y%m%d_%H%M%S") .. "." .. ext
+    local out = dir .. shift_timestamp(name, s) .. "_clip_" .. os.date("%Y%m%d_%H%M%S") .. "." .. ext
 
     local function quote_cmd(c)
         if is_windows() then
